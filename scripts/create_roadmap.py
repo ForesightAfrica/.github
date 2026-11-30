@@ -83,12 +83,24 @@ def parse():
     return items
 
 
+_STARTS = None
+
+
+def start_of(iid):
+    global _STARTS
+    if _STARTS is None:
+        from create_project import compute
+        _STARTS = {r[0]: r[1] for r in compute()[0]}
+    return _STARTS[iid]
+
+
 def body(it, numbers=None):
     dep = it["dep"]
     if numbers:
         dep = re.sub(r"[KSM]-\d+", lambda m: f"{m.group(0)} (#{numbers[m.group(0)]})" if m.group(0) in numbers else m.group(0), dep)
     dep = "None" if dep.lower() == "none" else dep
     return (f"**Track:** {TRACK[it['id'][0]][1]}\n"
+            f"**Start date:** {start_of(it['id']).strftime('%a %d %b %Y')} (derived from dependencies)\n"
             f"**Target date:** {it['due'].strftime('%a %d %b %Y')}\n"
             f"**Depends on:** {dep}\n\n"
             f"### Done when\n{it['done']}\n\n"
