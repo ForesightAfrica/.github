@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Create milestones, labels and issues from roadmap-draft.md. Resumable.
-Usage: create_roadmap.py dry | labels | milestones | issues | links
+Usage: create_roadmap.py dry | labels | milestones | issues | links | assign
 """
 import json, re, subprocess, sys, time, datetime as dt, os
 
@@ -13,6 +13,7 @@ MONTH_YEAR = {"Dec": 2026, "Jan": 2027, "Feb": 2027, "Mar": 2027, "Apr": 2027, "
 TRACK = {"K": ("track:prediction", "Prediction engine (Kwaku)"),
          "S": ("track:ingestion", "Ingestion (Sylvester)"),
          "M": ("track:platform", "Platform and outputs (Mawuli)")}
+ASSIGNEES = {"K": "KB19999", "S": "sylvesterakrong", "M": "prince-kd"}
 KNOWN = ["hard-rule", "spec-decision", "risk-tripwire", "gate-1", "gate-2", "gate-3"]
 
 MILESTONES = [
@@ -133,9 +134,16 @@ def main(mode):
             if it["id"] in s["issues"]:
                 continue
             r = gh("POST", f"repos/{REPO}/issues", {"title": f"{it['id']} {it['title']}", "body": body(it),
-                   "labels": it["labels"], "milestone": s["milestones"][it["milestone"]]})
+                   "labels": it["labels"], "milestone": s["milestones"][it["milestone"]],
+                   "assignees": [ASSIGNEES[it["id"][0]]]})
             s["issues"][it["id"]] = r["number"]; save(s)
             print(it["id"], "->", r["number"]); time.sleep(1.2)
+    elif mode == "assign":
+        for it in items:
+            who = ASSIGNEES[it["id"][0]]
+            r = gh("PATCH", f"repos/{REPO}/issues/{s['issues'][it['id']]}", {"assignees": [who]})
+            ok = who.lower() in [a["login"].lower() for a in r.get("assignees", [])]
+            print(it["id"], who, "ok" if ok else "NOT ASSIGNED"); time.sleep(0.6)
     elif mode == "links":
         for it in items:
             gh("PATCH", f"repos/{REPO}/issues/{s['issues'][it['id']]}", {"body": body(it, s["issues"])})
