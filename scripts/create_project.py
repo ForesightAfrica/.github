@@ -48,20 +48,25 @@ def sh(*args):
 
 
 def run(rows):
-    projs = sh("project", "list", "--owner", OWNER, "--limit", "100", "--format", "json")["projects"]
-    proj = next((p for p in projs if p["title"] == TITLE), None) or \
-        sh("project", "create", "--owner", OWNER, "--title", TITLE, "--format", "json")
+    pn = os.environ.get("PROJECT_NUMBER")  # e.g. 4 to use an existing project
+    if pn:
+        proj = sh("project", "view", pn, "--owner", OWNER, "--format", "json")
+    else:
+        projs = sh("project", "list", "--owner", OWNER, "--limit", "100", "--format", "json")["projects"]
+        proj = next((p for p in projs if p["title"] == TITLE), None) or \
+            sh("project", "create", "--owner", OWNER, "--title", TITLE, "--format", "json")
     num, pid = str(proj["number"]), proj["id"]
     print("project", num, proj.get("url", ""))
     try:
         sh("project", "link", num, "--owner", OWNER, "--repo", REPO.split("/")[1])
     except RuntimeError as e:
         print("link skipped:", str(e)[:120])
-    fields = {f["name"]: f["id"] for f in sh("project", "field-list", num, "--owner", OWNER, "--format", "json")["fields"]}
-    for name in ("Start", "Target"):
-        if name not in fields:
-            fields[name] = sh("project", "field-create", num, "--owner", OWNER, "--name", name,
-                              "--data-type", "DATE", "--format", "json")["id"]
+    existing_fields = {f["name"].lower(): f["id"] for f in sh("project", "field-list", num, "--owner", OWNER, "--format", "json")["fields"]}
+    fields = {}
+    for name, aliases in (("Start", ("start", "start date")), ("Target", ("target", "target date", "end", "end date"))):
+        hit = next((existing_fields[a] for a in aliases if a in existing_fields), None)
+        fields[name] = hit or sh("project", "field-create", num, "--owner", OWNER, "--name", name,
+                                 "--data-type", "DATE", "--format", "json")["id"]
     issues = {}
     for page in range(1, 6):
         for x in sh("api", f"repos/{REPO}/issues?state=all&per_page=100&page={page}"):

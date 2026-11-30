@@ -2,7 +2,7 @@
 
 1. On a machine with a normal `gh` login: `gh auth refresh -s project,read:project`
 2. `python3 scripts/create_project.py dry` to preview Start and Target dates (no network).
-3. `python3 scripts/create_project.py run` creates the org project "ForeSight roadmap", links this repo,
+3. `PROJECT_NUMBER=4 python3 scripts/create_project.py run` (omit PROJECT_NUMBER to create a new project) creates the org project "ForeSight roadmap", links this repo,
    adds the `Start` and `Target` date fields, adds all roadmap issues and sets both dates. Safe to re-run.
 4. Create views in the UI (the CLI cannot):
    - Roadmap layout: group by Milestone, date fields Start and Target.
