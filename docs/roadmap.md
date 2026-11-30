@@ -155,6 +155,7 @@ Anchor: **Day 1 = Wed 2 Dec 2026.** Calendar days, no holiday gap applied.
 - **M-42 Governance documents and contributor agreement** | Wed 5 May | none | Compliance dashboard scope defined
 - **M-43 Revisions from review** | Wed 26 May | M-40 | Critical flaws closed
 - **M-44 Demo script and recorded walkthrough** | Wed 2 Jun | M-31 | Walkthrough recorded
+- **M-45 Gate 3: expert-panel verdict** | Wed 2 Jun | M-43, M-44, ⇄ K-42, ⇄ S-31 | `gate-3`. Three named domain experts (K-15) have reviewed the briefs and none finds a critical flaw; verdict recorded against the criterion
 
 ## Deliberately deferred (no gate or acceptance test depends on them)
 Chat (`/enterprise/query/synthesize` UI), region explorer map, evidence catalogue, institution admin and leaderboard, Environment silo, individual-track implementation. Decide whether to schedule after Gate 3.
