@@ -7,10 +7,11 @@ Prereq for run: gh auth refresh -s project,read:project   (run on a machine with
 Start = max(phase start, latest Target among the item's dependencies), capped at Target.
 Views (Roadmap/Board/Table) cannot be created via the CLI; see docs/project-setup.md.
 """
-import datetime as dt, json, re, subprocess, sys, time
+import datetime as dt, json, os, re, subprocess, sys, time
 from create_roadmap import parse, REPO
 
-OWNER, TITLE = "ForesightAfrica", "ForeSight roadmap"
+OWNER = os.environ.get("PROJECT_OWNER", "ForesightAfrica")  # use "@me" for a personal project
+TITLE = "ForeSight roadmap"
 PHASE_START = {0: dt.date(2026, 12, 2), 1: dt.date(2026, 12, 16), 2: dt.date(2027, 2, 11), 3: dt.date(2027, 4, 8)}
 
 
